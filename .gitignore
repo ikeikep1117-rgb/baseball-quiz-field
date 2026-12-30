@@ -1,0 +1,9 @@
+.tools/
+node_modules/
+assets/
+dist/
+.env*
+!.env.example
+.vercel/
+*.log
+.local/

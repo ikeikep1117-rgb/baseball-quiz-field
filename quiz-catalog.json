@@ -1,0 +1,292 @@
+[
+  {
+    "id": "01",
+    "name": "逆アキネーター",
+    "group": "選手特定",
+    "modes": [
+      "通常",
+      "サバイバル",
+      "デイリー",
+      "友達指定"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "02",
+    "name": "年度別成績",
+    "group": "選手特定",
+    "modes": [
+      "1問",
+      "10問",
+      "問題数指定",
+      "サバイバル",
+      "デイリー",
+      "2人比較",
+      "一項目"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "03",
+    "name": "所属球団",
+    "group": "選手特定",
+    "modes": [
+      "1問",
+      "10問",
+      "問題数指定",
+      "サバイバル",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "04",
+    "name": "背番号",
+    "group": "選手特定",
+    "modes": [
+      "1問",
+      "10問",
+      "問題数指定",
+      "サバイバル",
+      "デイリー",
+      "逆問題",
+      "制覇",
+      "12球団横断",
+      "ビンゴ",
+      "早押し"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "05",
+    "name": "ヒント開放",
+    "group": "選手特定",
+    "modes": [
+      "1問",
+      "10問",
+      "問題数指定",
+      "サバイバル",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "06",
+    "name": "タイトル獲得歴",
+    "group": "選手特定",
+    "modes": [
+      "1問",
+      "10問",
+      "問題数指定",
+      "サバイバル",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "07",
+    "name": "歴代タイトルホルダー",
+    "group": "大量入力",
+    "modes": [
+      "通常",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": true
+  },
+  {
+    "id": "08",
+    "name": "球団所属選手",
+    "group": "大量入力",
+    "modes": [
+      "通常",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": true
+  },
+  {
+    "id": "09",
+    "name": "歴代ベストナイン",
+    "group": "大量入力",
+    "modes": [
+      "通常",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": true
+  },
+  {
+    "id": "10",
+    "name": "成績ランキング",
+    "group": "大量入力",
+    "modes": [
+      "通常",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": true
+  },
+  {
+    "id": "11",
+    "name": "ドラフト一覧",
+    "group": "大量入力",
+    "modes": [
+      "通常",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": true
+  },
+  {
+    "id": "12",
+    "name": "侍ジャパン",
+    "group": "大量入力",
+    "modes": [
+      "通常",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": true
+  },
+  {
+    "id": "13",
+    "name": "条件達成者",
+    "group": "大量入力",
+    "modes": [
+      "通常",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": true
+  },
+  {
+    "id": "14",
+    "name": "歴代監督",
+    "group": "大量入力",
+    "modes": [
+      "通常",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": true
+  },
+  {
+    "id": "15",
+    "name": "どっちが上？",
+    "group": "知識・推理",
+    "modes": [
+      "1問",
+      "10問",
+      "問題数指定",
+      "サバイバル",
+      "デイリー",
+      "勝ち残り"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "16",
+    "name": "仲間外れ",
+    "group": "知識・推理",
+    "modes": [
+      "1問",
+      "10問",
+      "問題数指定",
+      "サバイバル",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "17",
+    "name": "共通点",
+    "group": "知識・推理",
+    "modes": [
+      "1問",
+      "10問",
+      "問題数指定",
+      "サバイバル",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "18",
+    "name": "並べ替え",
+    "group": "知識・推理",
+    "modes": [
+      "1問",
+      "10問",
+      "問題数指定",
+      "サバイバル",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "19",
+    "name": "野球ルール",
+    "group": "知識・推理",
+    "modes": [
+      "1問",
+      "10問",
+      "問題数指定",
+      "サバイバル",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "20",
+    "name": "移籍",
+    "group": "知識・推理",
+    "modes": [
+      "1問",
+      "10問",
+      "問題数指定",
+      "サバイバル",
+      "デイリー"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "21",
+    "name": "野球マス埋めクイズ",
+    "group": "特殊ゲーム",
+    "modes": [
+      "通常",
+      "エンドレス",
+      "サバイバル",
+      "デイリー",
+      "縛り",
+      "巨大"
+    ],
+    "dailyDefault": true,
+    "dailyProposed": false
+  },
+  {
+    "id": "22",
+    "name": "選手しりとり",
+    "group": "特殊ゲーム",
+    "modes": [
+      "一人",
+      "CPU",
+      "オンライン"
+    ],
+    "dailyDefault": false,
+    "dailyProposed": false
+  }
+]
