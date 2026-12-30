@@ -1,0 +1,6 @@
+.local
+.tools
+assets
+.env*
+*.md
+tests

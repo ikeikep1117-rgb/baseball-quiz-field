@@ -44,7 +44,7 @@ function person($,title){
  const [year,team]=row.map(c=>c.v)
  if(!year||!team||!((/^\d{4}$/.test(year)&&npb.test(team))||/^(NPB|通算)[：:]?\d+年/.test(year)))continue
  if(row.length!==header.length)continue
- const y=year.length===4?+year:0
+ const y=/^\d{4}$/.test(year)?+year:0
  const obj={y,t:y?team:'通算',top:[]}
  row.slice(2).forEach(({v,top},i)=>{const k=header[i+2].v;if(/^[.\d]+$/.test(v)){obj[k]=v;if(top)obj.top.push(k)}})
  if(obj.投球回){
@@ -60,6 +60,22 @@ function person($,title){
  if(total&&annual.length&&keys.every(k=>annual.reduce((n,s)=>n+Number(s[k]),0)===Number(total[k]))&&Math.max(...annual.map(s=>s.y))>=2000||total&&['王貞治','長嶋茂雄','野茂英雄','落合博満'].includes(name)&&annual.length&&keys.every(k=>annual.reduce((n,s)=>n+Number(s[k]),0)===Number(total[k])))stats[kind]=[...annual,total]
  })
  if(!Object.keys(stats).length)return
+ if(!reading&&/^[ァ-ヶー・]+$/.test(name)){reading=name;last=name.split('・').at(-1);kana=last}
+ if(stats.野手){
+ $('table.wikitable').each((_,e)=>{
+ if(!$(e).text().includes('失策'))return
+ const [h,second,...body]=table($,e)
+ if(!second||!h||!second.some(c=>c.v==='失策')||h[0]?.v!=='年度')return
+ for(const row of body){
+ const obj=stats.野手.find(r=>r.y===+row[0]?.v&&r.t===row[1]?.v)
+ if(!obj)continue
+ const errors=second.flatMap((v,i)=>v.v==='失策'&&/^\d+$/.test(row[i]?.v)&&!(/^[左中右]翼/.test(h[i]?.v)&&h.some(c=>c.v==='外野'))?[+row[i].v]:[])
+ if(errors.length)obj.失策=String(errors.reduce((a,b)=>a+b,0))
+ }
+ })
+ let a=stats.野手.slice(0,-1)
+ if(a.every(r=>r.失策!=null))stats.野手.at(-1).失策=String(a.reduce((n,r)=>n+Number(r.失策),0))
+ }
  return {id:title,name,reading,last,kana,bio,teams,stats,nation:info.国籍}
 }
 function year($,t){
@@ -116,6 +132,7 @@ if(tr.length)(sets.draft??=[]).push({y:2023,name:compact(tr.children().eq(1).tex
 sources[t]=$('a[href*="oldid="]').first().attr('href')?.match(/oldid=(\d+)/)?.[1]
 }
 const data={players,seasons,sets,sources}
+if(players.some(x=>Object.values(x.stats).flat().some(r=>!Number.isInteger(r.y)||r.y>2026||r.y&&r.y<1936)))throw Error('年度が不正です')
 const json=JSON.stringify(data)
 const version=createHash('sha256').update(json).digest('hex').slice(0,12)
 fs.writeFileSync('data/field.json',JSON.stringify({version,...data}))

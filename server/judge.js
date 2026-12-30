@@ -4,7 +4,7 @@ const count=q=>Object.keys(q.found).length
 export function expose(q){
  const {view,id,found,log,opened,tries,left,used,next,done,feedback}=q
  const b=['bulk','bingo'].includes(view.format)
- return {...view,id,found,log,opened,tries,left:q.separate?left:undefined,used:used.length,next,done,feedback,remaining:b?uniq(q.keys.filter((_,i)=>!found[i]).map(a=>a.id)).length:undefined}
+ return {...view,id,found,log,opened,tries,separate:q.separate,left:q.separate?left:view.left,used:used.length,next,done,feedback,remaining:b?uniq(q.keys.filter((_,i)=>!found[i]).map(a=>a.id)).length:undefined}
 }
 function ask(q,{field,comparison,value}){
  need(q.log.length<q.view.questions,'質問枠を使い切りました。')

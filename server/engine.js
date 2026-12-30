@@ -35,6 +35,8 @@ throw Error(size+'×'+size+'の全マスに異なる選手を割り当てられ�
 }
 const stats=(p,kind)=>p.stats[kind]?.at(-1)||{}
 const history=p=>p.teams.filter(t=>/ジャイアンツ|タイガース|ベイスターズ|カープ|スワローズ|ドラゴンズ|バファローズ|ブルーウェーブ|ホークス|ファイターズ|マリーンズ|イーグルス|ライオンズ|ホエールズ/.test(t)&&rows(p).some(r=>{const m=t.match(/\((\d{4})(-?)(\d{4})?\)/);return m&&r.y>=+m[1]&&r.y<=+(m[3]||(m[2]?2026:m[1]))}))
+const histories=new Map(players.map(p=>[p,history(p).join()]))
+const uniqueHistories=Object.groupBy(players,p=>histories.get(p))
 const awards=p=>[...seasons,...Object.entries(sets).filter(([k])=>k.includes('ベスト')||k.includes('グラブ')).flatMap(([,a])=>a)].filter(a=>(a.ref||a.name)===p.id).sort((a,b)=>a.y-b.y)
 function hints(p){
  const h={...p.bio,所属球団:clubsOf(p).join('・'),背番号:uniq(rows(p).map(r=>r.no).filter(Boolean)).join('・'),タイトル:awards(p).map(x=>x.y+' '+x.key).join('、')}
@@ -86,7 +88,7 @@ function ordinary(id,o,pool){
  }
  if(id===2){
  n=o.mode==='2人比較'?2:1
- const role=o.role||(pool[0]?.stats.投手?'投手':'野手')
+ const role=o.role||(o.mode==='一項目'&&o.category?(cols.投手.includes(o.category)?'投手':'野手'):pool[0]?.stats.投手?'投手':'野手')
  const eligible=pool.filter(p=>p.stats[role]&&+stats(p,role)[role==='投手'?'登板':'試合']>=5)
  const tables=eligible.map(p=>tableFor(p,o,role))
  const strs=tables.map(t=>JSON.stringify(t.rows)),unique=eligible.filter((p,i)=>strs.indexOf(strs[i])===strs.lastIndexOf(strs[i])).slice(0,n)
@@ -94,7 +96,7 @@ function ordinary(id,o,pool){
  return {...text('年度別成績から選手を当てよう',unique.map(keyFor),3,{tables:unique.map(p=>tableFor(p,o,role)),columns:n}),separate:true}
  }
  if(id===3||id===5){
- const eligible=id===3?pool.filter(p=>clubsOf(p).length>=2&&history(p).length>=2&&players.filter(x=>history(x).join()===history(p).join()).length===1):pool
+ const eligible=id===3?pool.filter(p=>clubsOf(p).length>=2&&history(p).length>=2&&uniqueHistories[histories.get(p)].length===1):pool
  let p=pick(eligible),h=hints(p)
  if(id===3)h=Object.fromEntries(Object.entries(h).filter(([k])=>['守備位置','投打','ドラフト順位','背番号','通算'].includes(k)))
  let max=id===5?int(o.hints,5,16):5
@@ -149,7 +151,7 @@ function ordinary(id,o,pool){
  if(id===16)group.push(extra)
  const list=shuffle(group),why=list.map(p=>p.name+' '+val(p)).join(' ／ ')
  const fact='通算'+key+' '+t+'以上'
- if(id===16)return choice('通算'+key+'の記録で仲間外れは？',list.map(p=>p.name),extra.name,fact+' ／ '+why)
+ if(id===16)return choice('通算'+key+'が他の人と違う範囲にいるのは？',list.map(p=>p.name),extra.name,fact+' ／ '+why)
  let bad=['通算'+key+' '+t+'未満','全員が通算'+key+' 0','全員が通算'+key+' 900以上']
  return choice(list.map(p=>p.name).join('・')+' の共通点は？',shuffle([fact,...bad]),fact,why)
  }
