@@ -12,7 +12,7 @@ fs.writeFileSync(path,await r.text())
 }
 return cheerio.load(fs.readFileSync(path,'utf8'))
 }
-if(process.argv[1].endsWith('wiki.js'))for(const t of process.argv.slice(2)){
+if(process.argv[1]?.endsWith('wiki.js'))for(const t of process.argv.slice(2)){
 try{const $=await wiki(t)
 console.log(t,$('title').text(),$('link[rel=dc\\:isVersionOf]').attr('href'),$('body').text().trim().slice(0,115))
 $('table.wikitable').slice(0,8).each((i,t)=>console.log(i,$(t).find('tr').length,$(t).text().replace(/\s+/g,' ').slice(0,99)))
