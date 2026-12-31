@@ -9,3 +9,4 @@ field.json の sources の各キーが記事名、値が版番号です。https:
 - coverage.json の missing は投打の球団別表にのみある選手数、extra は選手成績にのみある人数。投手・野手両表がないときは null です。名義、欠測、対象試合、資料更新時点の違いが残ります。出場者数の完全性を保証する数値ではありません。
 - [NPBの投手達成記録](https://npb.jp/history/alltime/index_p.html) で無安打無得点・完全試合、[2026年の打撃記録](https://npb.jp/history/2026/review_rec_b.html) で三冠王の人数・回数を照合しました。
 - ルールは出題時に競技団体・年度、結果に参照先を表示します。[MLB用語集](https://www.mlb.com/glossary)、[NPBの2021年特例](https://npb.jp/news/detail/20210325_04.html)、[日本高野連の2026年特別規則](https://jhbf.or.jp/memberschool/umpire/specialrule_2026_1.pdf) に基づく独自問題です。
+- moves.json は両球団の年度別資料から、抹消と登録の選手名・区分・移籍方向が一致したものを抽出。各行の pages に両資料の日本語版記事名を保持します。異なる年度や方向で別問題になります。追加の照合先は [NPB 2016年度FA公示](https://npb.jp/announcement/2016/fa_filed.html)、[NPB 2022年度FA公示](https://npb.jp/announcement/2022/fa_filed.html) です。

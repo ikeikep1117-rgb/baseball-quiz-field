@@ -1,4 +1,4 @@
-import * as cheerio from "cheerio";
+import { load } from "./html.js";
 import fs from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 fs.mkdirSync(".local/cache", { recursive: true });
@@ -22,7 +22,7 @@ export async function wiki(title) {
     }
     fs.writeFileSync(path, await r.text());
   }
-  return cheerio.load(fs.readFileSync(path, "utf8"));
+  return load(fs.readFileSync(path, "utf8"));
 }
 if (process.argv[1]?.endsWith("wiki.js"))
   for (const t of process.argv.slice(2)) {

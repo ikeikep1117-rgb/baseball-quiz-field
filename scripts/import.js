@@ -46,6 +46,9 @@ export async function ingest(db, d = data) {
     );
     if (
       +r.people !== d.players.length ||
+      +r.records !==
+        d.seasons.length +
+          Object.values(d.sets).reduce((n, a) => n + a.length, 0) ||
       +r.seasons !==
         d.players.flatMap((p) => Object.values(p.stats).flat()).length
     )

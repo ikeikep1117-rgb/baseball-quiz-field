@@ -2,8 +2,19 @@ import fs from "node:fs";
 import { wiki } from "./wiki.js";
 import { createHash } from "node:crypto";
 import { compact, table } from "./table.js";
+const verify = process.argv.includes("--verify");
+const current = verify ? JSON.parse(fs.readFileSync("data/field.json")) : null;
 const dir = ".local/cache/",
-  titles = fs.readdirSync(dir).sort(),
+  titles = fs
+    .readdirSync(dir)
+    .filter(
+      (t) =>
+        !verify ||
+        Object.hasOwn(current.sources, t) ||
+        /^2023年の/.test(t) ||
+        t.startsWith("2023_ワールド"),
+    )
+    .sort(),
   players = [],
   seasons = [],
   sources = {},
@@ -282,6 +293,7 @@ for (const t of titles) {
   if (
     !/^20\d\d年の日本プロ野球$/.test(t) &&
     !t.includes("ワールド") &&
+    !verify &&
     fs.existsSync(cache) &&
     !process.argv.includes("--refresh")
   ) {
@@ -323,7 +335,7 @@ for (const t of titles) {
       gaps.push({ t, reason: err.message });
       continue;
     }
-    fs.writeFileSync(cache, JSON.stringify({ p, rev }));
+    if (!verify) fs.writeFileSync(cache, JSON.stringify({ p, rev }));
     if (!p) continue;
     players.push(p);
   }
@@ -454,7 +466,7 @@ if (
 const json = JSON.stringify(data);
 const version = createHash("sha256").update(json).digest("hex").slice(0, 12);
 fs.writeFileSync(
-  process.argv.includes("--publish")
+  !verify && process.argv.includes("--publish")
     ? "data/field.json"
     : ".local/field-check.json",
   JSON.stringify({ version, ...data }),
@@ -468,3 +480,7 @@ console.log({
   sets: Object.keys(sets).length,
   wbc: sets.WBC?.length,
 });
+if (verify && version !== current.version)
+  throw Error(
+    "保存版と再抽出結果に差分があります。 .local/field-check.json を確認してください。",
+  );

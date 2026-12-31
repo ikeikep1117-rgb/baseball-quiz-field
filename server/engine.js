@@ -18,6 +18,7 @@ import {
   homers,
   rules,
   transfers,
+  movedPlayer,
 } from "./facts.js";
 import { randomInt, createHash } from "node:crypto";
 import { ruleBank } from "./rules.js";
@@ -809,15 +810,23 @@ function ordinary(id, o, pool) {
   }
   if (id === 20) {
     const type = o.category || "選手",
-      [year, k, from, to, name, other] = pick(
-        transfers.filter((a) =>
-          type === "交換相手"
-            ? a[1] === "トレード"
-            : type === "補償選手"
-              ? a[1] === "人的補償"
-              : true,
-        ),
+      selected = pick(
+        transfers
+          .filter(
+            (a) =>
+              (!o.transfer || a[1] === o.transfer) &&
+              (!o.from || a[0] >= o.from) &&
+              (!o.to || a[0] <= o.to),
+          )
+          .filter((a) =>
+            type === "交換相手"
+              ? a[1] === "トレード"
+              : type === "補償選手"
+                ? a[1] === "人的補償"
+                : true,
+          ),
       );
+    const [year, k, from, to, name, other] = selected;
     const dest = type === "移籍先",
       origin = type === "移籍元",
       swap = type === "交換相手",
@@ -830,17 +839,27 @@ function ordinary(id, o, pool) {
         : swap
           ? name + " の交換相手は？"
           : comp
-            ? other + " の人的補償で広島へ移った選手は？"
+            ? other + " の人的補償で" + to + "へ移った選手は？"
             : from + " → " + to + " に移った選手は？";
     return {
       ...text(
         year + "年シーズン " + k + " ／ " + prompt,
         answer.split("・").map((n) => ({
           name: n,
-          names: aliases({ name: n })
+          names: aliases(movedPlayer(selected, n))
             .concat(
               {
                 巨人: ["読売", "読売ジャイアンツ"],
+                DeNA: ["横浜DeNA", "横浜DeNAベイスターズ", "ベイスターズ"],
+                横浜: ["横浜ベイスターズ"],
+                オリックス: ["オリックス・バファローズ"],
+                ロッテ: ["千葉ロッテマリーンズ"],
+                ヤクルト: ["東京ヤクルトスワローズ"],
+                中日: ["中日ドラゴンズ"],
+                ヤンキース: ["ニューヨーク・ヤンキース"],
+                ドジャース: ["ロサンゼルス・ドジャース"],
+                エンゼルス: ["ロサンゼルス・エンゼルス"],
+                メッツ: ["ニューヨーク・メッツ"],
                 日本ハム: ["日ハム", "北海道日本ハムファイターズ"],
                 阪神: ["阪神タイガース"],
                 広島: ["広島東洋カープ"],

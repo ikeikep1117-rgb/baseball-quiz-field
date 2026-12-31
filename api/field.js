@@ -52,14 +52,12 @@ export default async function handler(req, res) {
     return res.json(v);
   } catch (e) {
     if (db) await db.query("rollback").catch(() => {});
-    return res
-      .status(400)
-      .json({
-        error:
-          e.code || !/[ぁ-龥]/.test(e.message)
-            ? "処理できませんでした。接続と入力内容をご確認ください。"
-            : e.message,
-      });
+    return res.status(400).json({
+      error:
+        e.code || !/[ぁ-龥]/.test(e.message)
+          ? "処理できませんでした。接続と入力内容をご確認ください。"
+          : e.message,
+    });
   } finally {
     db?.release();
   }

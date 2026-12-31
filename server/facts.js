@@ -1,3 +1,4 @@
+import moves from "../data/moves.json" with { type: "json" };
 import db from "../data/field.json" with { type: "json" };
 import extraNames from "../data/names.json" with { type: "json" };
 import roster from "../data/tigers.json" with { type: "json" };
@@ -125,12 +126,14 @@ export function aliases(a, bulk = false) {
     );
   return uniq(names.filter((s) => s && !/^[a-z]+$/i.test(s)));
 }
-export const transfers = [
+const curated = [
+  [2023, "海外FA", "ソフトバンク", "メッツ", "千賀滉大"],
+  [2025, "外国人のNPB間移籍", "中日", "巨人", "R.マルティネス"],
   [2019, "国内FA", "広島", "巨人", "丸佳浩"],
   [2019, "国内FA", "西武", "楽天", "浅村栄斗"],
   [2023, "国内FA", "西武", "オリックス", "森友哉"],
-  [2023, "国内FA", "日本ハム", "ソフトバンク", "近藤健介"],
-  [2017, "国内FA", "西武", "楽天", "岸孝之"],
+  [2023, "海外FA", "日本ハム", "ソフトバンク", "近藤健介"],
+  [2017, "海外FA", "西武", "楽天", "岸孝之"],
   [2017, "国内FA", "オリックス", "阪神", "糸井嘉男"],
   [2014, "国内FA", "西武", "ロッテ", "涌井秀章"],
   [2011, "国内FA", "横浜", "ソフトバンク", "内川聖一"],
@@ -150,6 +153,25 @@ export const transfers = [
   [2024, "ポスティング", "オリックス", "ドジャース", "山本由伸"],
   [2023, "現役ドラフト", "ソフトバンク", "阪神", "大竹耕太郎"],
 ];
+// 両方の球団で確認できた登録と抹消を統合。複数選手の同時移籍は一つの問題とする。
+export const transfers = [
+  ...curated,
+  ...moves
+    .map((x) => x.row)
+    .filter(
+      ([year, , from, to, name]) =>
+        !curated.some(
+          (r) => r[0] === year && r[2] === from && r[3] === to && r[4] === name,
+        ),
+    ),
+];
+const moveRefs = new Map(moves.map((x) => [x.row, x.refs]));
+export function movedPlayer(row, name) {
+  const ref =
+    moveRefs.get(row)?.[name] ||
+    (name === "R.マルティネス" ? "ライデル・マルティネス" : name);
+  return { name, ref };
+}
 export const rules = [
   [
     "無死一・二塁。内野手が普通の守備で捕れるフェアの小飛球で、インフィールドフライが宣告された。打者は？",

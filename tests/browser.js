@@ -77,6 +77,16 @@ try {
       await go("この設定で開始");
       await button("ギブアップ").waitFor();
       await fit();
+      for (const [width, height] of [
+        [430, 932],
+        [768, 1024],
+        [1024, 768],
+        [1440, 900],
+        [375, 812],
+      ]) {
+        await p.setViewportSize({ width, height });
+        await fit();
+      }
       if (id === "歴代タイトルホルダー") {
         await p.getByLabel("回答1").fill("松井");
         await p.getByText("2マス正解").waitFor();
@@ -84,9 +94,34 @@ try {
       await p.screenshot({ path: ".local/" + id + ".png" });
       await go("ギブアップ");
       await button("結果を共有").waitFor();
+      await fit();
       await go("ホーム");
       console.log(id);
     }
+    await go("特殊ゲーム");
+    if ((await button("特殊ゲーム").getAttribute("aria-expanded")) !== "true")
+      await go("特殊ゲーム");
+    await p
+      .locator("#choices")
+      .getByRole("button", { name: "野球マス埋めクイズ", exact: true })
+      .click();
+    await go("巨大");
+    await go("この設定で開始");
+    await button("ギブアップ").waitFor();
+    assert.equal(await p.locator("table.board button").count(), 132);
+    for (const [width, height] of [
+      [375, 812],
+      [768, 1024],
+      [1024, 768],
+      [1440, 900],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await fit();
+    }
+    await go("ギブアップ");
+    await button("結果を共有").waitFor();
+    await go("ホーム");
+    console.log("巨大盤 66組");
   }
   assert.deepEqual(errors, []);
   console.log("ブラウザ検査 OK");

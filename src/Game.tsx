@@ -28,7 +28,11 @@ function Stats({ tables }: any) {
                 {t.rows.map((r: any, j: number) => (
                   <tr key={j}>
                     <th>{r.year}</th>
-                    {!hide && r.team && <th className="club">{r.team}</th>}
+                    {!hide && r.team && (
+                      <th className="club">
+                        {r.year === "通算" ? "NPB" : r.team}
+                      </th>
+                    )}
                     {r.values.map((v: string, k: number) => (
                       <td key={k} className={r.top[k] ? "gold" : ""}>
                         {v}

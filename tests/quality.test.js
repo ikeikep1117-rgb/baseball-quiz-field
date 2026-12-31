@@ -1,3 +1,4 @@
+import { transfers } from "../server/facts.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ruleBank } from "../server/rules.js";
@@ -82,4 +83,45 @@ test("達成回数と年度・同一人物", () => {
     make(13, { category: "完全試合", from: 2000 }).keys.map((x) => x.name),
     ["佐々木朗希"],
   );
+});
+test("移籍10区分・5形式・人的補償・交換相手の順不同", () => {
+  for (const transfer of [
+    "国内FA",
+    "海外FA",
+    "トレード",
+    "金銭トレード",
+    "人的補償",
+    "自由契約",
+    "外国人のNPB間移籍",
+    "現役ドラフト",
+    "ポスティング",
+    "MLBからの復帰",
+  ]) {
+    const q = make(20, { transfer });
+    assert.ok(q.view.prompt.includes(transfer));
+  }
+  assert.ok(transfers.length >= 140);
+  for (let category of ["選手", "移籍元", "移籍先", "補償選手", "交換相手"]) {
+    const q = make(20, { category });
+    assert.equal(q.tries, 3);
+    if (category === "補償選手")
+      assert.ok(
+        transfers.some(
+          (a) =>
+            a[4] === q.keys[0].name &&
+            q.view.prompt.includes(a[3] + "へ") &&
+            q.view.prompt.includes(a[5]),
+        ),
+      );
+    play(q, { value: q.keys.map((k) => k.name).reverse() });
+    assert.ok(result(q).correct);
+  }
+  const q = make(20, { category: "交換相手", from: 2013, to: 2013 });
+  assert.equal(q.keys.length, 3);
+  play(q, { value: ["大引啓次"] });
+  assert.equal(q.tries, 2);
+  play(q, { value: ["大引啓次", "木佐貫洋"] });
+  assert.equal(q.tries, 1);
+  play(q, { value: ["木佐貫洋", "赤田将吾", "大引啓次"] });
+  assert.equal(result(q).correct, true);
 });

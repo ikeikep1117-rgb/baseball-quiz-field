@@ -58,8 +58,8 @@ node scripts/import.js
 
 1. node scripts/collect.js、node scripts/team.js、node scripts/people.js 100 で基本資料を取得。引数は取得候補数です。
 2. node scripts/records.js、node scripts/expand.js、node scripts/milestones.js で年度と達成者別に集計します。
-3. node scripts/audit.js、node scripts/supplement.js で出場者を照合し追補。本人を照合した別名だけを data/redirects.json に追加します。node scripts/numbers.js、node scripts/managers.js を実行します。
+3. node scripts/audit.js、node scripts/supplement.js で出場者を照合し追補。本人を照合した別名だけを data/redirects.json に追加します。node scripts/numbers.js、node scripts/managers.js、node scripts/moves.js を実行します。
 4. npm run data で .local/field-check.json を出力します。抽出処理変更時は npm run data -- --refresh を使います。名寄せ・年計と通算・各種件数の差分を点検し、npm run data -- --publish でサーバーが読むファイルに反映します。
-5. node scripts/audit.js --cached、node scripts/rosters.js、npm run data -- --publish、node scripts/coverage.js、node scripts/names.js を実行。npm test、npm run check、npm run build、node tests/browser.js、node scripts/import.js で検証してからリリースします。失敗時はDBがロールバックします。以前のリリースに戻す場合は前のGit版を再デプロイし、対応するJSONで再取込します。これは利用者データのバックアップを代替しません。
+5. node scripts/audit.js --cached、node scripts/rosters.js、npm run data -- --publish、node scripts/coverage.js、node scripts/names.js を実行。npm test、npm run check、npm run build、node tests/browser.js、node scripts/import.js で検証してからリリースします。失敗時はDBがロールバックします。以前のリリースに戻す場合は前のGit版を再デプロイし、対応するJSONで再取込します。これは利用者データのバックアップを代替しません。元の取込キャッシュがそろう環境では node scripts/data.js --verify で同じ資料を抽出し直し、公開済みデータとの一致を検査できます。
 
 今後は全年度の出場者照合、未収録の個別モード、統計・管理の拡充、定期更新、バックアップの独立復元試験、実機と本番の認証検証を進めます。
