@@ -1,4 +1,11 @@
 # 出典と利用範囲
-field.json と tigers.json は日本語版 Wikipedia の各記事の寄稿者による事実情報を抽出・正規化したものです。変更したデータは [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) で提供します。本文・写真や球団ロゴは含みません。[利用条件](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use)。
+このフォルダのJSONデータ は日本語版 Wikipedia の各記事の寄稿者による事実情報を抽出・正規化したものです。変更したデータは [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) で提供します。本文・写真や球団ロゴは含みません。[利用条件](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use)。
 field.json の sources の各キーが記事名、値が版番号です。https://ja.wikipedia.org/wiki/記事名 または https://ja.wikipedia.org/w/index.php?oldid=版番号 で原典・履歴を確認できます。球団別の集計は [2023年の阪神タイガース](https://ja.wikipedia.org/wiki/2023年の阪神タイガース) を利用。選手ごとに主要な年度合計と通算を照合し、一致しない系列を除きました。出場なしと未収録は区別がつかない限り未表示です。
 照合先は [NPB通算本塁打](https://npb.jp/bis/history/ltb_hr.html)、[500本到達](https://npb.jp/history/alltime/milestones_hr_500.html)、[侍ジャパン](https://www.japan-baseball.jp/jp/team/topteam/2023/wbc/player.html)。NPBの原表は配信しません。ルール問題は MLB Glossary の項目を回答後に表示します。検証日 2026-12-30。
+
+## 2026-12-31 更新
+- 選手ID、names.json のキー、redirects.json の別表記・統合先は日本語版記事名です。異表記を同じ人物にまとめる際は生年月日と成績も照合します。正解として許す表記は別判定です。
+- teams.json、managers.json、coverage.json の page は年度別球団記事、records.json と milestones.json の sources は代表・ドラフト・各種記録の記事名です。版情報が取れないページは記事名から履歴をたどってください。元資料を修正・抽出しており、原典の著者が本サービスを推薦するものではありません。
+- coverage.json の missing は投打の球団別表にのみある選手数、extra は選手成績にのみある人数。投手・野手両表がないときは null です。名義、欠測、対象試合、資料更新時点の違いが残ります。出場者数の完全性を保証する数値ではありません。
+- [NPBの投手達成記録](https://npb.jp/history/alltime/index_p.html) で無安打無得点・完全試合、[2026年の打撃記録](https://npb.jp/history/2026/review_rec_b.html) で三冠王の人数・回数を照合しました。
+- ルールは出題時に競技団体・年度、結果に参照先を表示します。[MLB用語集](https://www.mlb.com/glossary)、[NPBの2021年特例](https://npb.jp/news/detail/20210325_04.html)、[日本高野連の2026年特別規則](https://jhbf.or.jp/memberschool/umpire/specialrule_2026_1.pdf) に基づく独自問題です。

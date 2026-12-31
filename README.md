@@ -2,6 +2,8 @@
 
 ナイターの球場を背景に、日本のプロ野球を題材にした22種類のクイズを遊ぶためのWebアプリ。日本語、スマホ・タブレット・PC対応、広告なし。開発中です。公開ビルドでは、Google認証とDBの接続が済むまで一覧とルールのみ閲覧できます。
 
+[公開サイト](https://baseball-quiz-field.vercel.app/) ／ [動作確認と未対応範囲](VALIDATION.md)
+
 ## 主な機能
 - 選手特定6種、大量入力8種、知識・推理6種、特殊ゲーム2種。年度別成績、IME対応の姓一括入力、完全マッチングによる盤面検査、CPUしりとりを含みます。
 - サーバー判定、JSTのデイリーと過去7日、記録、ランキング、称号、結果共有。
@@ -52,6 +54,12 @@ node scripts/import.js
 - .local/ に非公開の作業用キャッシュと検証画像
 
 ## 更新・復旧と今後の改善案
-node scripts/collect.js、node scripts/team.js、node scripts/people.js 100、npm run data の順で資料を確認・抽出します。引数は取得候補数です。キャッシュは既存版を維持します。変換ルール変更時は npm run data -- --refresh を使います。差分と根拠を確認し、npm test、node scripts/import.js で検証してから公開します。失敗時はDBがロールバックします。以前のリリースに戻す場合は前のGit版を再デプロイし、対応するJSONで再取込します。これは利用者データのバックアップを代替しません。
+通常の開発は収録済みの JSON を使用します。資料の追加は別ブランチで、取得先の利用条件とリクエスト間隔を守って行います。外部資料の更新によって同じデータが生成できなくなる場合があります。キャッシュは既存版を維持します。
+
+1. node scripts/collect.js、node scripts/team.js、node scripts/people.js 100 で基本資料を取得。引数は取得候補数です。
+2. node scripts/records.js、node scripts/expand.js、node scripts/milestones.js で年度と達成者別に集計します。
+3. node scripts/audit.js、node scripts/supplement.js で出場者を照合し追補。本人を照合した別名だけを data/redirects.json に追加します。node scripts/numbers.js、node scripts/managers.js を実行します。
+4. npm run data で .local/field-check.json を出力します。抽出処理変更時は npm run data -- --refresh を使います。名寄せ・年計と通算・各種件数の差分を点検し、npm run data -- --publish でサーバーが読むファイルに反映します。
+5. node scripts/audit.js --cached、node scripts/rosters.js、npm run data -- --publish、node scripts/coverage.js、node scripts/names.js を実行。npm test、npm run check、npm run build、node tests/browser.js、node scripts/import.js で検証してからリリースします。失敗時はDBがロールバックします。以前のリリースに戻す場合は前のGit版を再デプロイし、対応するJSONで再取込します。これは利用者データのバックアップを代替しません。
 
 今後は全年度の出場者照合、未収録の個別モード、統計・管理の拡充、定期更新、バックアップの独立復元試験、実機と本番の認証検証を進めます。
