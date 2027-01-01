@@ -22,6 +22,13 @@ async function loginConfigured() {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
   if (req.method === "GET") {
+    // ログイン可否は、資料の版切替やFirestoreの読取枠から独立して判定する。
+    if (req.query?.check === "login") {
+      const loginDomainReady = await loginConfigured();
+      if (loginDomainReady !== null)
+        res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
+      return res.json({ loginDomainReady });
+    }
     try {
       const config = await database().doc("config/dataset").get();
       if (config.get("version") !== version) throw Error("version");

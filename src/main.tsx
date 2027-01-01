@@ -140,11 +140,10 @@ function App() {
     if (page !== "ログイン" || !auth) return;
     let active = true;
     setLoginReady(null);
-    fetch("/api/field", { signal: AbortSignal.timeout(8500) })
+    fetch("/api/field?check=login", { signal: AbortSignal.timeout(8500) })
       .then((r) => r.json())
       .then((s) => {
-        if (active)
-          setLoginReady(s.ready !== false && s.loginDomainReady !== false);
+        if (active) setLoginReady(s.loginDomainReady !== false);
       })
       .catch(() => {
         if (active) setLoginReady(true);
