@@ -189,6 +189,12 @@ export const bulkTitles = [
   "最多奪三振",
   "最高出塁率",
   "月間MVP",
+  "日本シリーズMVP",
+  "日本シリーズ優秀選手",
+  "オールスターMVP",
+  "交流戦MVP",
+  "交流戦優秀選手",
+  "ゴールデングラブ",
 ];
 function mass(id, o) {
   let a, title;
@@ -197,7 +203,27 @@ function mass(id, o) {
     need(bulkTitles.includes(key));
     const from = +o.from || (key === "月間MVP" ? 2012 : 2000),
       to = +o.to || 2026;
-    a = seasons.filter((x) => x.key === key && x.y >= from && x.y <= to);
+    need(
+      Number.isInteger(from) &&
+        Number.isInteger(to) &&
+        from <= to &&
+        from >= 2000 &&
+        to <= 2026,
+      "2000〜2026年の範囲で開始年と終了年を指定してください。",
+    );
+    const pool =
+      key === "ゴールデングラブ"
+        ? Object.entries(sets)
+            .filter(([k]) => k.endsWith(key))
+            .flatMap(([, a]) => a)
+        : seasons;
+    a = pool
+      .filter((x) => x.key === key && x.y >= from && x.y <= to)
+      .sort((x, y) => x.y - y.y);
+    need(
+      a.length,
+      "指定期間に収録された受賞者はいません。交流戦は2005年からで、2020年は交流戦・オールスターともに中止です。",
+    );
     title = from + "〜" + to + "年 " + key + "／セ・パ両リーグ";
   }
   if (id === 8) {
@@ -223,6 +249,11 @@ function mass(id, o) {
   if (id === 9) {
     const key = (o.year || 2023) + (o.category || "ベストナイン");
     a = sets[key];
+    if (!a && /オールスター|交流戦/.test(key))
+      need(
+        false,
+        "この年度の表彰はありません。交流戦は2005年からで、2020年は交流戦・オールスターともに中止です。",
+      );
     title = key;
   }
   if (id === 10 || id === 13) {
@@ -673,7 +704,7 @@ function ordinary(id, o, pool) {
       .filter(([p, a]) => a.length && rows(p).every((s) => s.y >= 2000));
     let [p, a] = pick(eligible);
     return text(
-      "獲得歴から選手を当てよう（主要タイトル・B9・GG）",
+      "獲得歴から選手を当てよう（主要タイトル・B9・GG・短期決戦など）",
       [keyFor(p)],
       1,
       { lines: a.map((x) => [x.y, x.team, x.key, x.value, x.pos].join(" ")) },

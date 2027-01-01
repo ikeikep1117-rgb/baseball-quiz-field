@@ -5,7 +5,7 @@ import { make, need } from "./engine.js";
 import { play, result, expose } from "./judge.js";
 import { version, players } from "./facts.js";
 import { dailyConfig } from "./daily.js";
-import { community } from "./fire-community.js";
+import { community, eraseMessage } from "./fire-community.js";
 const hash = (...args) =>
   createHash("sha256").update(JSON.stringify(args)).digest("hex");
 const sum = (rows, f) => rows.reduce((n, v) => n + Number(f(v) || 0), 0);
@@ -159,7 +159,7 @@ export async function fireService(db, identity, b) {
       const a = op === "home" ? account : await byCode(b.code);
       need(a && !a.blocked, "利用者が見つかりません");
       const rows = recent(await valid(a.uid));
-      const posts = recent(await list("posts")).filter(
+      const posts = recent(await list("posts", { owner: a.uid })).filter(
         (x) => x.live && !x.hidden,
       );
       const pub = {
@@ -211,7 +211,10 @@ export async function fireService(db, identity, b) {
         ),
         popular,
         events,
-        latest: posts.slice(0, 4).map((x) => ({ id: x.id, title: x.title })),
+        latest: (await list("posts", {}, 4, "publicSince")).map((x) => ({
+          id: x.id,
+          title: x.title,
+        })),
       };
     }
     if (op === "rank")
@@ -233,11 +236,24 @@ export async function fireService(db, identity, b) {
       account.played = [];
       if (op === "delete") {
         remove("codes", account.code);
+        for (const message of await list("messages", { owner: uid }))
+          await eraseMessage({ get, put, remove }, message);
+        const rooms = await list("rooms", { owner: uid });
+        if (rooms.length) {
+          const directory = await get("settings", "rooms");
+          for (const room of rooms) remove("rooms", room.id);
+          if (directory)
+            put("settings", "rooms", {
+              items: directory.items.filter(
+                (x) => !rooms.some((r) => r.id === x.id),
+              ),
+            });
+        }
         for (const t of [
           "posts",
           "revisions",
           "tickets",
-          "messages",
+
           "attempts",
           "events",
           "matches",

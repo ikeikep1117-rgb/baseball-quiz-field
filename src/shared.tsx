@@ -93,6 +93,12 @@ export const titles = [
   "最多奪三振",
   "最高出塁率",
   "月間MVP",
+  "日本シリーズMVP",
+  "日本シリーズ優秀選手",
+  "オールスターMVP",
+  "交流戦MVP",
+  "交流戦優秀選手",
+  "ゴールデングラブ",
 ];
 export const info = [
   "質問は5回、2人なら合計10回。誤答するごとに1回追加されます。",
@@ -147,6 +153,9 @@ export async function googleLogin() {
       "auth/popup-closed-by-user": "ログインをキャンセルしました。",
       "auth/popup-blocked": "ブラウザでポップアップを許可してください。",
       "auth/unauthorized-domain": "このドメインのGoogleログインは設定中です。",
+      "auth/configuration-not-found":
+        "Googleログインの初期設定が完了していません。",
+      "auth/operation-not-allowed": "Googleログインの有効化を待っています。",
       "auth/user-mismatch":
         "本人確認には同じGoogleアカウントを選んでください。",
       "auth/network-request-failed": "通信環境をご確認ください。",

@@ -20,6 +20,7 @@ const fit = async () =>
 try {
   await p.goto(process.env.BQF_URL || "http://127.0.0.1:5182/", {
     waitUntil: "networkidle",
+    timeout: 30000,
   });
   if (await p.getByText("ユーザー名", { exact: true }).count()) {
     await p.getByLabel("ユーザー名").fill("テスト");

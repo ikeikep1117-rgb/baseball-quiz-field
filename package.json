@@ -37,7 +37,6 @@
     "domutils": "^4.1.2",
     "parse5": "^8.1.1",
     "parse5-htmlparser2-tree-adapter": "^8.0.2",
-    "pg": "^8.23.1",
     "playwright-core": "^1.66.1",
     "prettier": "^3.10.3",
     "sharp": "^0.35.6",

@@ -29,10 +29,11 @@ export function transaction(db, fn) {
       cache.set(doc.path, value);
       pending.set(doc.path, { doc, value, tags });
     }
-    async function list(table, filters = {}, n = null) {
+    async function list(table, filters = {}, n = null, newest = null) {
       let q = db.collection(table);
       for (const [key, value] of Object.entries(filters))
         q = q.where(key, "==", value);
+      if (newest) q = q.orderBy(newest, "desc");
       if (n) q = q.limit(n);
       const docs = await tx.get(q),
         rows = new Map();
@@ -42,7 +43,10 @@ export function transaction(db, fn) {
       }
       for (const { doc, value, tags } of pending.values())
         if (doc.parent.id === table) {
-          if (Object.keys(filters).every((key) => tags[key] === filters[key]))
+          if (
+            (!newest || tags[newest]) &&
+            Object.keys(filters).every((key) => tags[key] === filters[key])
+          )
             rows.set(doc.id, value);
           else rows.delete(doc.id);
         }

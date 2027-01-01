@@ -47,6 +47,7 @@ import "@fontsource-variable/noto-sans-jp";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "./style.css";
 function App() {
+  const [loginReady, setLoginReady] = state<boolean | null>(null);
   const [page, setPage] = state("ホーム"),
     [home, H] = state<any>(null),
     [menu, M] = state(false),
@@ -135,6 +136,23 @@ function App() {
     document.body.dataset.play = busy ? "yes" : "no";
     window.scrollTo(0, 0);
   }, [page, game?.attempt]);
+  useEffect(() => {
+    if (page !== "ログイン" || !auth) return;
+    let active = true;
+    setLoginReady(null);
+    fetch("/api/field", { signal: AbortSignal.timeout(8500) })
+      .then((r) => r.json())
+      .then((s) => {
+        if (active)
+          setLoginReady(s.ready !== false && s.loginDomainReady !== false);
+      })
+      .catch(() => {
+        if (active) setLoginReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [page]);
   async function login() {
     await googleLogin();
     if (!logged) location.reload();
@@ -350,7 +368,7 @@ function App() {
                 </button>
               ))}
               <footer>
-                Baseball Quiz Field　／　2026
+                Baseball Quiz Field　／　{new Date().getFullYear()}
                 <br />
                 <a href="https://github.com/ikeikep1117-rgb/baseball-quiz-field/tree/main/data">
                   データ出典・収録範囲
@@ -367,7 +385,9 @@ function App() {
           <LockKeyhole size={38} />
           <h2>Googleログイン</h2>
           <p>プレイや記録の保存にはGoogleアカウントが必要です。</p>
-          {auth ? (
+          {auth && loginReady === null ? (
+            <p role="status">ログインの接続状況を確認しています…</p>
+          ) : auth && loginReady ? (
             <button className="primary" onClick={() => run(login)}>
               Googleでログイン
             </button>
@@ -733,6 +753,8 @@ function Setup({
                   {sel("category", "表彰", [
                     "ベストナイン",
                     "ゴールデングラブ",
+                    "オールスターファン投票",
+                    "交流戦表彰",
                   ])}
                 </>
               )}
@@ -789,6 +811,7 @@ function Setup({
                 <>
                   {sel("category", "大会", [
                     "WBC2023",
+                    "WBC2026",
                     "WBC2017",
                     "WBC2013",
                     "WBC2009",
@@ -811,7 +834,7 @@ function Setup({
                 sel(
                   "position",
                   "ポジション",
-                  ["投手", "捕手", "内野手", "外野手"],
+                  ["投手", "捕手", "内野手", "外野手", "指名打者"],
                   true,
                 )}
               {[15, 18].includes(id) && (

@@ -16,6 +16,19 @@ const summary = ({ correct, hits, total, seconds }) => ({
   total,
   seconds,
 });
+// 本文はタイムラインか過去ログに、参照用の位置情報はmessagesに保存する。
+export async function eraseMessage({ get, put, remove }, item) {
+  need(item, "発言が見つかりません");
+  const timeline = await get("timelines", item.room);
+  const archive = item.room + "_" + item.page;
+  const doc =
+    item.page === timeline.pages ? timeline : await get("archives", archive);
+  doc.items = doc.items.filter((m) => m.id !== item.id);
+  if (doc !== timeline) put("archives", archive, doc);
+  timeline.revision = randomUUID();
+  put("timelines", item.room, timeline);
+  remove("messages", item.id);
+}
 export async function community({
   get,
   put,
@@ -35,7 +48,13 @@ export async function community({
   recent,
   save,
 }) {
-  const write = (table, x) => put(table, x.id, x, { owner: x.owner });
+  const write = (table, x) =>
+    put(table, x.id, x, {
+      owner: x.owner,
+      ...(table === "posts" && x.live && !x.hidden
+        ? { publicSince: x.created }
+        : {}),
+    });
   if (op === "inquiry") {
     write("tickets", {
       id: randomUUID(),
@@ -137,18 +156,18 @@ export async function community({
     };
   }
   if (op === "chat") {
+    const directory = (await get("settings", "rooms")) || {
+      items: (await list("rooms")).map(({ id, name }) => ({ id, name })),
+    };
     if (b.create) {
       need(!account.muted);
-      write("rooms", {
-        id: randomUUID(),
-        name: clean(b.create, 40),
-        owner: uid,
-      });
+      const id = randomUUID(),
+        name = clean(b.create, 40);
+      write("rooms", { id, name, owner: uid });
+      directory.items.push({ id, name });
+      put("settings", "rooms", directory);
     }
-    const rooms = [
-      ...lobby,
-      ...(await list("rooms")).map(({ id, name }) => ({ id, name })),
-    ];
+    const rooms = [...lobby, ...directory.items];
     const room = b.room || "main";
     need(
       rooms.some((r) => r.id === room),
@@ -160,7 +179,11 @@ export async function community({
       if (!account.blocks.includes(target.uid)) account.blocks.push(target.uid);
       save();
     }
-    const timeline = (await get("timelines", room)) || { pages: 0, items: [] };
+    const timeline = (await get("timelines", room)) || {
+      pages: 0,
+      items: [],
+      revision: "empty",
+    };
     if (
       !b.before &&
       !b.create &&
@@ -218,8 +241,7 @@ export async function community({
       need(m);
       if (b.remove) {
         need(m.owner === uid);
-        doc.items = doc.items.filter((x) => x.id !== item.id);
-        remove("messages", item.id);
+        await eraseMessage({ get, put, remove }, item);
       } else {
         need(Number.isInteger(b.choice) && m.options?.[b.choice]);
         m.votes[uid] ??= b.choice;
@@ -241,8 +263,7 @@ export async function community({
       ];
     const messages = [];
     for (const m of entries.slice(-35)) {
-      if (account.blocks.includes(m.owner) || !(await get("messages", m.id)))
-        continue;
+      if (account.blocks.includes(m.owner)) continue;
       const p = await get("accounts", m.owner);
       if (!p || p.blocked) continue;
       const { name, code, avatar } = p.profile;
@@ -455,7 +476,8 @@ export async function community({
         need(l);
         l.rows.find((x) => x.attempt === target).invalid = !!value;
         write("ledgers", l);
-      } else if (type === "message") remove("messages", target);
+      } else if (type === "message")
+        await eraseMessage({ get, put, remove }, await get("messages", target));
       else if (type === "ticket" || type === "hide") {
         const t = type === "ticket" ? "tickets" : "posts",
           v = await get(t, target);

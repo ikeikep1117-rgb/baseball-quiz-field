@@ -3,13 +3,16 @@ import { wiki } from "./wiki.js";
 import { createHash } from "node:crypto";
 import { compact, table } from "./table.js";
 const verify = process.argv.includes("--verify");
-const current = verify ? JSON.parse(fs.readFileSync("data/field.json")) : null;
+const current =
+  verify || process.argv.includes("--records-only")
+    ? JSON.parse(fs.readFileSync("data/field.json"))
+    : null;
 const dir = ".local/cache/",
   titles = fs
     .readdirSync(dir)
     .filter(
       (t) =>
-        !verify ||
+        !current ||
         Object.hasOwn(current.sources, t) ||
         /^2023年の/.test(t) ||
         t.startsWith("2023_ワールド"),
@@ -272,17 +275,36 @@ function year($, t) {
       for (const row of table($, e).slice(2))
         for (const i of [1, 3]) {
           if (!row[i]?.v || !npb.test(row[i + 1]?.v)) continue;
+          if (
+            entries.some(
+              (e) =>
+                e.name === row[i].v &&
+                e.pos === row[0].v &&
+                e.team === row[i + 1].v,
+            )
+          )
+            continue;
           entries.push({
             name: row[i].v,
-            team: row[i + 1].v,
+            team: y === 2020 && row[i].v === "浅村栄斗" ? "楽天" : row[i + 1].v,
             pos: row[0].v,
             y,
             ref: row[i].ref,
             key: type,
           });
         }
-      if (entries.length === (type === "ベストナイン" ? 19 : 18))
-        sets[y + type] = entries;
+      // 同票受賞と2010年セ・リーグ一塁手の該当者なしを反映
+      const count =
+        type === "ベストナイン"
+          ? y === 2004
+            ? 20
+            : 19
+          : [2003, 2008, 2020].includes(y)
+            ? 19
+            : y === 2010
+              ? 17
+              : 18;
+      if (entries.length === count) sets[y + type] = entries;
     }
   });
 }
@@ -375,6 +397,15 @@ Object.assign(sets, milestones.output);
 Object.assign(sources, milestones.sources);
 Object.assign(sets, extra.output);
 Object.assign(sources, extra.sources);
+const postseason = JSON.parse(fs.readFileSync("data/honors.json"));
+Object.assign(sets, postseason.output);
+Object.assign(sources, postseason.sources);
+seasons.push(
+  ...postseason.honors,
+  ...Object.entries(postseason.output)
+    .filter(([k]) => k.endsWith("交流戦表彰"))
+    .flatMap(([, a]) => a),
+);
 fs.writeFileSync(".local/gaps.json", JSON.stringify(gaps));
 const redirects = {
   今岡真訪: "今岡誠",

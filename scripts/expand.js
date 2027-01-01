@@ -107,6 +107,21 @@ for (const t of titles.filter((t) => t.endsWith("日本代表"))) {
       : t.includes("アジア")
         ? "アジアプロ野球"
         : "五輪";
+  if (y === 2026 && event === "WBC") {
+    // 辞退者・予備登録・サポート選手は別表。登録表の備考には過去大会の辞退歴も含まれる。
+    a = parsed
+      .filter((r) => /^(投手|捕手|内野手|外野手|指名打者)$/.test(r[0]?.v))
+      .map((r) => ({
+        name: r[2].v,
+        ref: r[2].ref,
+        y,
+        pos: r[0].v,
+        team: r[k].v,
+        value: r[k + 1].v + "投" + r[k + 2].v + "打",
+      }));
+    if (new Set(a.map((x) => x.name)).size !== 30)
+      throw Error("WBC2026の登録名簿を確認してください");
+  }
   if (y === 2020 || y === 2024)
     a = parsed
       .filter(

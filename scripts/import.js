@@ -1,6 +1,6 @@
 import data from "../data/field.json" with { type: "json" };
 import { local } from "./local.js";
-import pg from "pg";
+
 export async function ingest(db, d = data) {
   return db.transaction(async (tx) => {
     const query = async (s, v = []) => (await tx.query(s, v)).rows;
@@ -61,28 +61,12 @@ export async function ingest(db, d = data) {
   });
 }
 if (process.argv[1]?.endsWith("import.js")) {
-  const prod = process.argv.includes("--remote");
-  if (prod && !process.env.DATABASE_URL) throw Error("DATABASE_URL が必要です");
-  const db = prod
-    ? new pg.Client({ connectionString: process.env.DATABASE_URL })
-    : await local(".local/postgres");
-  if (prod) {
-    await db.connect();
-    db.transaction = async (f) => {
-      await db.query("begin");
-      try {
-        let v = await f(db);
-        await db.query("commit");
-        return v;
-      } catch (e) {
-        await db.query("rollback");
-        throw e;
-      }
-    };
-  }
+  if (process.argv.includes("--remote"))
+    throw Error("本番の取込は scripts/publish.js を使用してください");
+  const db = await local(".local/postgres");
   try {
     console.log(await ingest(db));
   } finally {
-    prod ? await db.end() : await db.close();
+    await db.close();
   }
 }

@@ -74,6 +74,36 @@ test("Firestore アカウント・権限・同時開始・二重回答・結果�
   });
   await call(a, "posts", { publish: 1, id: post.post });
   assert.equal((await call(b, "posts"))[0].config.answers, undefined);
+  assert.equal((await call(b, "home")).latest[0].id, post.post);
+  assert.equal((await call(b, "home")).posts.length, 0);
+  await call(a, "posts", { hide: post.post });
+  assert.deepEqual((await call(b, "home")).latest, []);
+  const msg = await call(b, "chat", { send: "管理削除" });
+  const target = msg.messages.at(-1).id;
+  await assert.rejects(call(a, "chat", { remove: target }));
+  await call(a, "admin", {
+    change: { type: "message", target, reason: "削除検査" },
+  });
+  const feed = await call(b, "chat", {
+    revision: msg.revision,
+    roomCount: msg.rooms.length,
+  });
+  assert.deepEqual(
+    feed.messages.map((x) => x.body),
+    ["テスト"],
+  );
+  assert.ok(
+    (
+      await call(a, "chat", {
+        revision: feed.revision,
+        roomCount: feed.rooms.length,
+      })
+    ).unchanged,
+  );
+  await call(b, "chat", { create: "検査ルーム" });
+  await call(b, "chat", { send: "退会確認" });
+  assert.equal((await call(a, "chat")).rooms.length, 3);
+
   let e = await call(a, "events", {
     create: {
       name: "テスト",
@@ -99,5 +129,11 @@ test("Firestore アカウント・権限・同時開始・二重回答・結果�
   assert.equal((await call(b, "home")).totals.plays, 0);
   await call(b, "delete", { confirm: profile.code });
   assert.equal((await db.doc("accounts/" + b).get()).exists, false);
+  const after = await call(a, "chat");
+  assert.deepEqual(
+    after.messages.map((x) => x.body),
+    ["テスト"],
+  );
+  assert.equal(after.rooms.length, 2);
   await db.terminate();
 });

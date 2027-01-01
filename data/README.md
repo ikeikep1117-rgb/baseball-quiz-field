@@ -10,3 +10,7 @@ field.json の sources の各キーが記事名、値が版番号です。https:
 - [NPBの投手達成記録](https://npb.jp/history/alltime/index_p.html) で無安打無得点・完全試合、[2026年の打撃記録](https://npb.jp/history/2026/review_rec_b.html) で三冠王の人数・回数を照合しました。
 - ルールは出題時に競技団体・年度、結果に参照先を表示します。[MLB用語集](https://www.mlb.com/glossary)、[NPBの2021年特例](https://npb.jp/news/detail/20210325_04.html)、[日本高野連の2026年特別規則](https://jhbf.or.jp/memberschool/umpire/specialrule_2026_1.pdf) に基づく独自問題です。
 - moves.json は両球団の年度別資料から、抹消と登録の選手名・区分・移籍方向が一致したものを抽出。各行の pages に両資料の日本語版記事名を保持します。異なる年度や方向で別問題になります。追加の照合先は [NPB 2016年度FA公示](https://npb.jp/announcement/2016/fa_filed.html)、[NPB 2022年度FA公示](https://npb.jp/announcement/2022/fa_filed.html) です。
+## 2027-01-01 更新
+- [侍ジャパン公式の第6回WBC出場選手](https://www.japan-baseball.jp/jp/team/topteam/2026/wbc/player.html)と最終登録30人の氏名を照合しました。指名打者を独立した区分にしました。
+- honors.json の sources に日本語版Wikipediaの各年度の日本シリーズ、オールスターゲーム、セ・パ交流戦の出典を記録しています。上記のライセンスに従い、表彰名・選手・所属などを抽出し表記を調整しました。対象は2000〜2026年、交流戦は2005年開始。2020年の交流戦・オールスターは中止です。ファン投票は出場選手表の太字に基づきます。
+- 同票の複数受賞・該当者なし・表の結合セルを区別。2020年の浅村栄斗の所属と一塁手受賞者は[NPBベストナイン](https://npb.jp/award/2020/voting_bt9.html)と[NPBゴールデングラブ](https://npb.jp/award/2020/voting_glove.html)に照らして確認しました。

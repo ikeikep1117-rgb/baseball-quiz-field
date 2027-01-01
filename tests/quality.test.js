@@ -125,3 +125,48 @@ test("移籍10区分・5形式・人的補償・交換相手の順不同", () =>
   play(q, { value: ["木佐貫洋", "赤田将吾", "大引啓次"] });
   assert.equal(result(q).correct, true);
 });
+test("WBC2026の最終登録30人と指名打者", () => {
+  const q = make(12, { category: "WBC2026" });
+  assert.equal(new Set(q.keys.map((k) => k.name)).size, 30);
+  const dh = make(12, { category: "WBC2026", position: "指名打者" });
+  assert.deepEqual(
+    dh.keys.map((k) => k.name),
+    ["大谷翔平"],
+  );
+  play(dh, { value: "大谷翔平" });
+  assert.ok(result(dh).correct);
+});
+test("各年の表彰と同票・該当者なし・中止年", () => {
+  for (let year = 2000; year <= 2026; year++) {
+    const size = (category) => make(9, { category, year }).keys.length;
+    assert.equal(
+      size("ゴールデングラブ"),
+      year === 2010 ? 17 : [2003, 2008, 2020].includes(year) ? 19 : 18,
+    );
+    assert.equal(size("ベストナイン"), year === 2004 ? 20 : 19);
+    if (year !== 2020)
+      assert.equal(size("オールスターファン投票"), year === 2000 ? 19 : 23);
+    else assert.throws(() => size("オールスターファン投票"), /中止/);
+    if (year >= 2005 && year !== 2020) assert.equal(size("交流戦表彰"), 3);
+    else assert.throws(() => size("交流戦表彰"), /中止/);
+  }
+  assert.equal(
+    sets["2020ベストナイン"].find((p) => p.name === "浅村栄斗").team,
+    "楽天",
+  );
+});
+test("年度範囲のタイトルと日本シリーズ複数年の一括回答", () => {
+  for (const [category, n] of Object.entries({
+    日本シリーズMVP: 27,
+    日本シリーズ優秀選手: 81,
+    オールスターMVP: 57,
+    交流戦MVP: 21,
+    交流戦優秀選手: 42,
+    ゴールデングラブ: 488,
+  }))
+    assert.equal(make(7, { category }).keys.length, n);
+  const q = make(7, { category: "日本シリーズMVP", from: 2023, to: 2024 });
+  play(q, { value: "近本光司" });
+  play(q, { value: "桑原将志" });
+  assert.ok(result(q).correct);
+});
