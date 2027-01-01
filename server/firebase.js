@@ -1,8 +1,12 @@
 import { Firestore } from "@google-cloud/firestore";
 import { IdentityPoolClient } from "google-auth-library";
 import { getVercelOidcToken } from "@vercel/oidc";
-import { initializeApp, getApps } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
+import { createRemoteJWKSet, jwtVerify } from "jose";
+const keys = createRemoteJWKSet(
+  new URL(
+    "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
+  ),
+);
 import { createHash } from "node:crypto";
 export const projectId = "baseball-quiz-field-bqf";
 const audience =
@@ -32,8 +36,25 @@ export function database() {
 export async function authenticate(token) {
   if (process.env.FIREBASE_AUTH_EMULATOR_HOST)
     throw Error("認証設定を確認してください");
-  const app = getApps()[0] || initializeApp({ projectId });
-  const claims = await getAuth(app).verifyIdToken(token);
+  const { payload: claims, protectedHeader } = await jwtVerify(token, keys, {
+    algorithms: ["RS256"],
+    issuer: "https://securetoken.google.com/" + projectId,
+    audience: projectId,
+    requiredClaims: ["sub", "auth_time", "iat", "exp"],
+  });
+  const now = Date.now() / 1000;
+  if (
+    !protectedHeader.kid ||
+    claims.aud !== projectId ||
+    typeof claims.sub !== "string" ||
+    !claims.sub ||
+    claims.sub.length > 128 ||
+    !Number.isFinite(claims.auth_time) ||
+    claims.auth_time > now ||
+    claims.iat > now ||
+    claims.email_verified !== true
+  )
+    throw Error("認証情報が無効です");
   if (
     claims.firebase?.sign_in_provider !== "google.com" ||
     !claims.email_verified ||
@@ -41,7 +62,7 @@ export async function authenticate(token) {
   )
     throw Error("Googleでログインしてください");
   return {
-    uid: claims.uid,
+    uid: claims.sub,
     emailHash: createHash("sha256")
       .update(claims.email.toLowerCase())
       .digest("hex"),
