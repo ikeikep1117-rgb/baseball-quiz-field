@@ -416,15 +416,30 @@ function mass(id, o) {
     const kind = o.category || "年度別",
       y = Number(o.year || 2023),
       from = Number(o.from || 2000),
-      to = Number(o.to || 2025);
-    const list = sets.managers.flatMap((p) =>
-      p.name.includes("休→")
-        ? [
-            { ...p, name: "松井稼頭央", ref: "松井稼頭央" },
-            { ...p, name: "渡辺久信", ref: "渡辺久信", value: "代行" },
-          ]
-        : [{ ...p, name: p.name.split("(")[0] }],
-    );
+      to = Number(o.to || 2026);
+    if (kind === "通算勝利ランキング") {
+      const count = int(o.count, 10, sets.managerWins.length);
+      return bulk(
+        sets.managerWins.filter((x) => x.rank <= count),
+        "NPB監督 通算勝利 TOP " + count + "（2026年終了時・同数を含む）",
+      );
+    }
+    if (kind === "侍ジャパン") {
+      const team = sets.samurai.filter((x) => x.y >= from && x.y <= to);
+      need(team.length, "指定期間に収録された大会がありません。");
+      return bulk(
+        team,
+        from + "〜" + to + "年 日本代表の監督（収録大会の本大会で指揮）",
+      );
+    }
+    const list = [
+      ...sets.managers.map((p) =>
+        p.name.includes("休→")
+          ? { ...p, name: "松井稼頭央", ref: "松井稼頭央" }
+          : { ...p, name: p.name.split("(")[0] },
+      ),
+      ...sets.changes,
+    ];
     a = list.filter((p) =>
       kind === "年度別" ? p.y === y : p.y >= from && p.y <= to,
     );
@@ -715,7 +730,7 @@ function ordinary(id, o, pool) {
     if (id === 18 && o.category === "日本一の年代") {
       const count = int(o.items, 3, 12);
       const seasons = sets.managers.filter(
-        (a) => a.japan && a.y >= (o.from || 2000) && a.y <= (o.to || 2025),
+        (a) => a.japan && a.y >= (o.from || 2000) && a.y <= (o.to || 2026),
       );
       const selected = shuffle(
         Object.values(Object.groupBy(seasons, (s) => franchise(s.team))).map(
@@ -732,7 +747,7 @@ function ordinary(id, o, pool) {
         ...text(
           Math.max(o.from || 2000, 2000) +
             "〜" +
-            Math.min(o.to || 2025, 2025) +
+            Math.min(o.to || 2026, 2026) +
             "年の期間内で初めて日本一になった年が" +
             (o.asc ? "古い" : "新しい") +
             "順に並べよう",

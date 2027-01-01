@@ -38,7 +38,7 @@ for (const { team, page, year, error } of audit) {
   }
 }
 for (const { year: y, team, page, error } of audit) {
-  if (y > 2025 || error || !fs.existsSync(".local/cache/" + page)) continue;
+  if (y > 2026 || error || !fs.existsSync(".local/cache/" + page)) continue;
   const $ = await wiki(page);
   const t = $("table").first(),
     s = t.text().replace(/\s/g, "");
@@ -48,6 +48,7 @@ for (const { year: y, team, page, error } of audit) {
     .children()
     .last()
     .find("a[title]")
+    .filter((_, e) => $(e).attr("title") !== "監督")
     .first();
   const ref = a.attr("title"),
     name = a.text().trim();
@@ -65,7 +66,7 @@ for (const { year: y, team, page, error } of audit) {
   if (record && s.slice(0, 125).includes("日本一")) record.japan = true;
 }
 const records = [...data.values()];
-for (let y = 2000; y <= 2025; y++) {
+for (let y = 2000; y <= 2026; y++) {
   const group = records.filter((r) => r.y === y);
   if (
     group.length !== 12 ||

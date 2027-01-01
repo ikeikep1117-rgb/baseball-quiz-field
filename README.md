@@ -6,6 +6,7 @@
 
 ## 主な機能
 - 選手特定6種、大量入力8種、知識・推理6種、特殊ゲーム2種。年度別成績、IME対応の姓一括入力、完全マッチングによる盤面検査、CPUしりとりを含みます。
+- 代表13大会と監督、12球団の年度別監督・代行、監督通算勝利ランキング、交流戦・オールスター・日本シリーズの表彰。
 - サーバー判定、JSTのデイリーと過去7日、記録、ランキング、称号、結果共有。
 - 交流、投票、ルーム対戦、10形式の投稿テストと版管理、大会、問い合わせ、管理。
 - 収録範囲と検証の限界は [PROGRESS.md](PROGRESS.md)、野球データのライセンスと出典は [data/README.md](data/README.md) を参照。
@@ -74,7 +75,7 @@ npm run dev -- --port 5182 --strictPort
 
 1. node scripts/collect.js、node scripts/team.js、node scripts/people.js 100 で基本資料を取得。引数は取得候補数です。
 2. node scripts/records.js、node scripts/expand.js、node scripts/milestones.js、node scripts/honors.js で年度と達成者別に集計します。
-3. node scripts/audit.js、node scripts/supplement.js で出場者を照合し追補。本人を照合した別名だけを data/redirects.json に追加します。node scripts/numbers.js、node scripts/managers.js、node scripts/moves.js を実行します。
+3. node scripts/audit.js、node scripts/supplement.js で出場者を照合し追補。本人を照合した別名だけを data/redirects.json に追加します。node scripts/numbers.js、node scripts/managers.js、node scripts/coaches.js、node scripts/moves.js を実行します。
 4. npm run data で .local/field-check.json を出力します。抽出処理変更時は npm run data -- --refresh を使います。名寄せ・年計と通算・各種件数の差分を点検し、npm run data -- --publish でサーバーが読むファイルに反映します。
 5. node scripts/audit.js --cached、node scripts/rosters.js、npm run data -- --publish、node scripts/coverage.js、node scripts/names.js を実行。npm test、npm run check、npm run build、node tests/browser.js、node scripts/import.js で検証してからリリースします。本番への取込は公開手順4で別途実施します。以前のリリースに戻す場合は前のGit版を再デプロイし、対応するJSONで再取込します。これは利用者データのバックアップを代替しません。元の取込キャッシュがそろう環境では node scripts/data.js --verify で同じ資料を抽出し直し、公開済みデータとの一致を検査できます。
 

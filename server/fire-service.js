@@ -102,7 +102,7 @@ export async function fireService(db, identity, b) {
       admin =
         !!owner &&
         (owner.uid ? owner.uid === uid : owner.hash === identity.emailHash);
-      if (admin && !owner.uid) tx.set(doc, { uid });
+      if (admin && !owner.uid) store.putRaw(doc, { uid });
     }
     need(admin || !flags.maintenance, "メンテナンス中です");
     const save = () => put("accounts", uid, account);

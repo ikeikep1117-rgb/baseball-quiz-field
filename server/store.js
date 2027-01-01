@@ -6,7 +6,8 @@ const decode = (snap) =>
 // 読み込みを先に完了し、送信直前に書き込みをまとめる。競合時は処理全体を再実行する。
 export function transaction(db, fn) {
   return db.runTransaction(async (tx) => {
-    const pending = new Map(),
+    const raw = new Map(),
+      pending = new Map(),
       cache = new Map();
     function ref(table, id) {
       need(
@@ -59,7 +60,9 @@ export function transaction(db, fn) {
       remove: (table, id) => put(table, id, null),
       tx,
       db,
+      putRaw: (doc, value) => raw.set(doc, value),
     });
+    for (const [doc, value] of raw) tx.set(doc, value);
     for (const { doc, value, tags } of pending.values()) {
       if (!value) {
         tx.delete(doc);

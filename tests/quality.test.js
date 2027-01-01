@@ -21,7 +21,7 @@ test("13分類のルール・選択肢・出典", () => {
     assert.ok(r.correct.split("|").every((a) => r.options.includes(a)));
 });
 test("年度別監督と優勝球団", () => {
-  for (let y = 2000; y <= 2025; y++) {
+  for (let y = 2000; y <= 2026; y++) {
     assert.ok(make(14, { year: y }).keys.length >= 12);
     assert.equal(
       make(14, { category: "日本一", from: y, to: y }).keys.length,
@@ -168,5 +168,28 @@ test("年度範囲のタイトルと日本シリーズ複数年の一括回答",
   const q = make(7, { category: "日本シリーズMVP", from: 2023, to: 2024 });
   play(q, { value: "近本光司" });
   play(q, { value: "桑原将志" });
+  assert.ok(result(q).correct);
+});
+test("交代・代行、日本代表の本大会、勝利数の同順位", () => {
+  const names = (opts) => make(14, opts).keys.map((k) => k.name);
+  assert.equal(names({ year: 2026 }).length, 15);
+  assert.deepEqual(
+    names({ category: "球団別", club: "楽天", from: 2026, to: 2026 }),
+    ["三木肇", "塩川達也", "吉井理人"],
+  );
+  assert.deepEqual(names({ category: "侍ジャパン", from: 2023, to: 2023 }), [
+    "井端弘和",
+    "栗山英樹",
+  ]);
+  assert.equal(names({ category: "侍ジャパン" }).length, 13);
+  assert.equal(names({ category: "通算勝利ランキング", count: 49 }).length, 50);
+  assert.equal(
+    names({ category: "通算勝利ランキング", count: 163 }).length,
+    163,
+  );
+  assert.throws(() => names({ category: "通算勝利ランキング", count: 164 }));
+  const q = make(14, { category: "通算勝利ランキング", count: 1 });
+  assert.ok(q.view.items[0].includes("1773勝"));
+  play(q, { value: "つるおか" });
   assert.ok(result(q).correct);
 });

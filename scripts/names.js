@@ -12,7 +12,16 @@ let q = [
     ].map((x) => x.ref || x.name),
   ),
 ].filter((k) => k && !/[/:*?"<>|]/.test(k));
-const answers = {};
+const coaches = process.argv.includes("--coaches");
+const answers = coaches ? JSON.parse(fs.readFileSync("data/names.json")) : {};
+if (coaches)
+  q = [
+    ...new Set(
+      Object.values(JSON.parse(fs.readFileSync("data/coaches.json")).output)
+        .flat()
+        .map((x) => x.ref || x.name),
+    ),
+  ].filter((t) => !answers[t]);
 for (const t of q)
   try {
     const $ = await wiki(t);
@@ -41,5 +50,19 @@ for (const t of q)
   } catch {
     console.log(t);
   }
+// 異体字・別読・旧登録名を含む監督の人物記事から姓と読みを照合
+for (const item of [
+  "鶴岡 一人 つるおか かずと",
+  "辻 発彦 つじ はつひこ",
+  "苅田 久徳 かりた ひさのり",
+  "西沢 道夫 にしざわ みちお",
+  "岩本 尭 いわもと たかし",
+  "有藤 道世 ありとう みちよ",
+  "八木沢 荘六 やぎさわ そうろく",
+]) {
+  const [last, given, kana, rest] = item.split(" ");
+  const name = last + given;
+  answers[name] = { name, last, kana, reading: kana + rest };
+}
 fs.writeFileSync("data/names.json", JSON.stringify(answers));
 console.log(Object.keys(answers).length);

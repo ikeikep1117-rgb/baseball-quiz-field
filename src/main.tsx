@@ -934,15 +934,19 @@ function Setup({
                     "球団別",
                     "リーグ優勝",
                     "日本一",
+                    "侍ジャパン",
                     "複数球団",
+                    "通算勝利ランキング",
                   ])}
                   {o.category === "球団別" && sel("club", "球団", clubs)}
-                  {!o.category || o.category === "年度別" ? (
+                  {o.category === "通算勝利ランキング" ? (
+                    num("count", "上位人数（1〜163）", 10)
+                  ) : !o.category || o.category === "年度別" ? (
                     num("year", "年度", 2023)
                   ) : (
                     <>
                       {num("from", "開始年", 2000)}
-                      {num("to", "終了年", 2025)}
+                      {num("to", "終了年", 2026)}
                     </>
                   )}
                 </>

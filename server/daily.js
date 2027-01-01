@@ -16,7 +16,13 @@ const dailySets = {
     .filter((k) => k.startsWith("roster"))
     .map((k) => ({ category: k.slice(6) })),
   9: Object.keys(sets)
-    .filter((k) => k.includes("ベストナイン") || k.includes("ゴールデングラブ"))
+    .filter(
+      (k) =>
+        k.includes("ベストナイン") ||
+        k.includes("ゴールデングラブ") ||
+        k.endsWith("交流戦表彰") ||
+        k.endsWith("オールスターファン投票"),
+    )
     .map((k) => ({ year: +k.slice(0, 4), category: k.slice(4) })),
   10: Object.keys(sets)
     .filter((k) => /^(単年|通算)/.test(k) && sets[k].length >= 5)
@@ -33,7 +39,7 @@ const dailySets = {
     { category: "勝利", threshold: 300 },
     { category: "登板", threshold: 1000 },
   ],
-  14: Array.from({ length: 26 }, (_, i) => ({ year: 2000 + i })),
+  14: Array.from({ length: 27 }, (_, i) => ({ year: 2000 + i })),
 };
 export function dailyConfig(id, day) {
   const pool = dailySets[id];
