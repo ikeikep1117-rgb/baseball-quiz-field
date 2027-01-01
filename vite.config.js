@@ -19,8 +19,13 @@ export default defineConfig(({ command }) => ({
           {
             name: "isolated-local-db",
             async configureServer(server) {
-              const { local } = await import("./scripts/local.js");
-              const db = await local();
+              const useFirebase = !!process.env.FIRESTORE_EMULATOR_HOST;
+              const db = useFirebase
+                ? (await import("./scripts/emulator.js")).emulator()
+                : await (await import("./scripts/local.js")).local();
+              server.httpServer?.on("close", () =>
+                useFirebase ? db.terminate() : db.close(),
+              );
               server.middlewares.use("/api/field", async (req, res) => {
                 if (
                   !/^127\.0\.0\.1:\d+$/.test(req.headers.host) ||
@@ -37,6 +42,18 @@ export default defineConfig(({ command }) => ({
                   const { service } = await import("./server/service.js");
                   const n = req.headers["x-local-user"] === "2" ? 2 : 1,
                     uid = "00000000-0000-4000-8000-00000000000" + n;
+                  if (useFirebase) {
+                    const { fireService } =
+                      await import("./server/fire-service.js");
+                    const value = await fireService(
+                      db,
+                      { uid, admin: n === 1, fresh: true },
+                      JSON.parse(s),
+                    );
+                    res.setHeader("Content-Type", "application/json");
+                    res.end(JSON.stringify(value));
+                    return;
+                  }
                   await db.query(
                     "insert into auth.users values($1) on conflict do nothing",
                     [uid],

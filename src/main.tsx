@@ -23,6 +23,7 @@ import {
 import {
   api,
   auth,
+  googleLogin,
   local,
   groups,
   colors,
@@ -80,7 +81,8 @@ function App() {
   }
   useEffect(() => {
     const init = async () => {
-      const ok = local || !!(await auth?.getSession())?.data.session;
+      await auth?.authStateReady();
+      const ok = local || !!auth?.currentUser;
       A(ok);
       const a = new URLSearchParams(location.search);
       for (const key of ["event", "share"]) {
@@ -134,18 +136,9 @@ function App() {
     window.scrollTo(0, 0);
   }, [page, game?.attempt]);
   async function login() {
-    if (!auth)
-      throw Error(
-        "Googleログインの接続準備中です。公開設定が完了するまでプレイは利用できません。",
-      );
-    const { error } = await auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: location.origin + "/",
-        queryParams: { prompt: "select_account" },
-      },
-    });
-    if (error) throw error;
+    await googleLogin();
+    if (!logged) location.reload();
+    else alert("本人確認が完了しました。");
   }
   function go(p: string, r: any = {}) {
     if (busy && !confirm("プレイを中断しますか？ 途中からは再開できません。"))

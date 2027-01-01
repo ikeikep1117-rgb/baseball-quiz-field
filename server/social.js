@@ -23,7 +23,7 @@ export const templates = [
   "ヒント開放",
   "比較",
 ];
-function custom(c) {
+export function custom(c) {
   clean(c.title, 80);
   clean(c.prompt, 500);
   const i = templates.indexOf(c.type);

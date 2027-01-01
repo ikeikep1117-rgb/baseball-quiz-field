@@ -1,5 +1,11 @@
 import React from "react";
-import { createClient } from "@supabase/supabase-js";
+import { initializeApp } from "firebase/app";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  reauthenticateWithPopup,
+} from "firebase/auth";
 import {
   ScanSearch,
   ChartNoAxesCombined,
@@ -115,15 +121,44 @@ export const info = [
 export { catalog };
 export const title = (id: number) => catalog[id - 1]?.name || "投稿クイズ";
 const env = import.meta.env;
-const pubkey = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY;
+const projectId = env.VITE_FIREBASE_PROJECT_ID?.trim();
 export const auth =
-  !local && env.VITE_SUPABASE_URL && pubkey
-    ? createClient(env.VITE_SUPABASE_URL, pubkey, {
-        auth: { flowType: "pkce" },
-      }).auth
+  !local && projectId && env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_APP_ID
+    ? getAuth(
+        initializeApp({
+          projectId,
+          apiKey: env.VITE_FIREBASE_API_KEY.trim(),
+          appId: env.VITE_FIREBASE_APP_ID.trim(),
+          authDomain: projectId + ".firebaseapp.com",
+        }),
+      )
     : null;
+export async function googleLogin() {
+  if (!auth) throw Error("Google認証は設定中です");
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  try {
+    if (auth.currentUser) {
+      await reauthenticateWithPopup(auth.currentUser, provider);
+      await auth.currentUser.getIdToken(true);
+    } else await signInWithPopup(auth, provider);
+  } catch (e: any) {
+    const errors: Record<string, string> = {
+      "auth/popup-closed-by-user": "ログインをキャンセルしました。",
+      "auth/popup-blocked": "ブラウザでポップアップを許可してください。",
+      "auth/unauthorized-domain": "このドメインのGoogleログインは設定中です。",
+      "auth/user-mismatch":
+        "本人確認には同じGoogleアカウントを選んでください。",
+      "auth/network-request-failed": "通信環境をご確認ください。",
+    };
+    throw Error(
+      errors[e.code] ||
+        "Googleログインを開始できませんでした。認証設定をご確認ください。",
+    );
+  }
+}
 export async function api(op: string, data: any = {}) {
-  const token = (await auth?.getSession())?.data?.session?.access_token;
+  const token = await auth?.currentUser?.getIdToken();
   if (!token && !local) throw Error("Googleログインが必要です");
   const res = await fetch("/api/field", {
     method: "POST",

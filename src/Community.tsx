@@ -155,6 +155,8 @@ export function Community({
           ? "match"
           : null;
     if (!op || !poll) return;
+    let revision = "",
+      roomCount = 0;
     let alive = true,
       loading = false;
     async function get() {
@@ -163,11 +165,18 @@ export function Community({
       try {
         let x = await api(
           op!,
-          op === "chat" ? { room: chat.room } : { code: match.code },
+          op === "chat"
+            ? { room: chat.room, revision, roomCount }
+            : { code: match.code },
         );
         if (alive) {
-          if (op === "chat") A(x);
-          else Z(x);
+          if (op === "chat") {
+            if (!x.unchanged) {
+              revision = x.revision;
+              roomCount = x.rooms.length;
+              A(x);
+            }
+          } else Z(x);
         }
       } catch (e: any) {
         if (alive) M(e.message);
@@ -176,7 +185,7 @@ export function Community({
       }
     }
     get();
-    let timer = setInterval(get, op === "chat" ? 4500 : 2000);
+    let timer = setInterval(get, op === "chat" ? 9000 : 3000);
     return () => {
       alive = false;
       clearInterval(timer);
@@ -288,7 +297,7 @@ export function Community({
                       )
                     ) {
                       await api(op, v);
-                      if (i) await auth?.signOut();
+                      if (i) await auth?.currentUser?.delete();
                       location.replace("/");
                     }
                   })}
@@ -795,8 +804,17 @@ export function Community({
             {data.metrics.posts} 件
           </p>
           <p>
-            DB {(data.metrics.bytes / 1e6).toFixed(2)} MB / 500 MB{" "}
-            {data.metrics.bytes > 400000000 && "⚠ 容量警告"}
+            {local ? (
+              "ローカル検証環境"
+            ) : (
+              <a
+                href="https://console.firebase.google.com/project/baseball-quiz-field-bqf/firestore/usage"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Firestoreの使用量と無料枠を確認
+              </a>
+            )}
           </p>
           <p>
             データ版 {data.version}　選手 {data.players} 人

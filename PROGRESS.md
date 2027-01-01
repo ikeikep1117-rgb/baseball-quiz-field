@@ -31,3 +31,7 @@ API・画面・FのSVG、アイコン、OGPとDBを接続。ブラウザで見�
 ## 2026-12-31 10:34 JST
 - 資料抽出用の依存を parse5 と css-select に変更。node scripts/data.js --verify で選手データをキャッシュ原資料から再抽出し、f6c64552abfb の配信JSONとファイル全体のSHA-256一致を確認。milestones と records も再抽出で差分なし。
 - 自動検査43件成功、型検査・配信用ビルド成功、npm audit は開発用を含め検出0件。実機・OAuth・公開DBの検収と各機能の残課題は VALIDATION.md と上記に従う。
+## 2027-01-01 15:15 JST ／ Firebaseへの切り替え
+- 追加指定によりSupabaseの導入を停止。Googleのみのログインと非公開のサーバー採点を維持。専用Firebaseプロジェクト、Webアプリ、東京asia-northeast1のFirestore Native既定DBを作成。請求先未設定、freeTier=trueを確認。既存の他プロジェクトは変更なし。
+- Firestoreの全クライアント直接アクセス拒否ルールを配布。Vercelの対象プロジェクト本番のみから短期認証するWorkload Identity Federationを設定。長期秘密鍵を発行せず。データ版f6c64552abfbの5ファイルを圧縮し、読み戻し一致を確認して登録。オーナー判定は専用プロジェクトの単独所有者とGoogle検証済みアカウントの一致を確認後UIDに固定。
+- 既存のユーザーデータを持つ本番Supabaseはないためデータ移行不要。Firestoreエミュレーターで対戦、全投稿形式、アカウント、二重送信、ランキング、大会を検査。Googleプロバイダーの設定・認証とVercel実接続は検証中。旧版のSupabase手順は無効。
